@@ -86,9 +86,11 @@
         display:none; padding:clamp(14px,3.2vh,34px) clamp(14px,3.4vw,44px);
         scrollbar-width:thin;
       }
-      .slide.active{display:flex; flex-direction:column; align-items:center; justify-content:center}
-      .slide.ghost{display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; z-index:5}
-      .wrap{width:100%; max-width:1180px; margin:auto}
+      .slide.active{display:block}
+      .slide.ghost{display:block; pointer-events:none; z-index:5}
+      /* 置中放在 .wrap 本身：內容比舞台矮時置中、比舞台高時自動靠上，
+         避免 flex 置中在溢出時把頂部內容推出可視區（不安全置中）。 */
+      .wrap{width:100%; max-width:1180px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; justify-content:center}
       .scroll-hint{display:none; text-align:center; color:var(--ink-mute); font-size:.8rem; padding:.4rem 0 0}
       .slide.has-scroll .scroll-hint{display:block}
 
@@ -183,7 +185,7 @@
 
       /* 複製按鈕 */
       .copy-btn{display:inline-flex; align-items:center; gap:.4rem; margin-top:.8rem; cursor:pointer; background:var(--accent); color:var(--accent-ink); border:0; border-radius:999px; padding:.5rem 1.05rem; font:700 .92rem var(--font-body)}
-      .copy-btn.ghost{background:transparent; color:var(--accent); border:1.5px solid var(--accent)}
+      .copy-btn.line{background:transparent; color:var(--accent); border:1.5px solid var(--accent)}
       .copy-btn svg{width:16px;height:16px}
       .ba{display:grid; gap:.55rem; margin-top:.4rem}
       .ba .row{border-radius:12px; padding:.65rem .9rem; line-height:1.7; font-size:.97rem}
@@ -236,6 +238,7 @@
       /* ── 備忘 ─────────────────────────── */
       .notes{
         position:fixed; right:14px; bottom:86px; z-index:60; width:min(360px,calc(100vw - 28px));
+        max-height:calc(100dvh - 190px); overflow-y:auto;
         background:var(--surface); border:1px solid var(--accent); border-radius:16px; box-shadow:var(--shadow);
         padding:1rem 1.1rem; display:none;
       }
@@ -280,11 +283,63 @@
         .bounds{grid-template-columns:1fr}
         .bound,.bound:nth-child(4),.bound:nth-child(5){grid-column:auto}
         .flow-row{grid-template-columns:1fr; gap:.2rem; padding:.85rem .2rem}
-        .slide{align-items:flex-start}
-        .slide.active,.slide.ghost{justify-content:flex-start}
+        .wrap{justify-content:flex-start}
         .cover-photo{min-height:52vh}
         .brand small{display:none}
         .page-num{min-width:58px}
+      }
+      /* ── 筆電高度適配：視窗較矮時整體收合，讓每頁盡量完整呈現、不靠捲動遮擋 ── */
+      @media (min-width:861px) and (max-height:860px){
+        .slide{padding-top:16px; padding-bottom:16px}
+        h2{font-size:clamp(1.6rem,3.6vw,2.55rem)}
+        .time-tag{margin-bottom:.2rem}
+        .cover-photo{min-height:min(54vh,470px)}
+        .cover-meta{margin-top:.85rem}
+        .card{padding:18px 20px}
+        .grid2,.grid3{margin-top:1.1rem}
+        .flow{margin-top:1rem}
+        .flow-row{padding:.72rem .4rem}
+        .steps{gap:.8rem; margin-top:1.15rem}
+        .step .num{width:46px; height:46px; font-size:1.2rem}
+        .split{margin-top:1.05rem}
+        .split figure{min-height:230px}
+        .bounds{margin-top:1.1rem}
+        .poll{margin-top:1.1rem; padding:18px 20px}
+        .gen{margin-top:1rem}
+        .speaker-grid{grid-template-columns:264px 1fr}
+        .speaker-block{margin-bottom:.8rem}
+        .speaker-block p{line-height:1.7}
+        .now-list li{padding:.48rem .7rem}
+        .takeaways{margin-top:1.3rem}
+        .closing .signoff{margin-top:1.5rem}
+      }
+      @media (min-width:861px) and (max-height:700px){
+        .slide{padding-top:10px; padding-bottom:10px}
+        h2{font-size:clamp(1.45rem,3.2vw,2.2rem)}
+        .lede{line-height:1.6}
+        .cover-photo{min-height:min(46vh,380px)}
+        .card{padding:14px 16px}
+        .card p{line-height:1.65}
+        .flow-row{padding:.55rem .4rem}
+        .steps{gap:.65rem; margin-top:.9rem}
+        .split figure{min-height:190px}
+        .stack{gap:.65rem}
+        .poll{padding:14px 16px}
+        .gen{gap:16px}
+        .gen form{gap:.5rem}
+        .gen textarea{height:3.6em}
+        .pact-card{padding:16px 18px}
+        .pact-sec{margin-bottom:.55rem}
+        .pact-sec ul{line-height:1.55}
+        .speaker-grid{grid-template-columns:228px 1fr}
+        .speaker-photo{padding:10px}
+        .now-list{gap:.4rem}
+        .now-list li{padding:.4rem .65rem; font-size:.9rem}
+        .speaker-block{margin-bottom:.6rem}
+        .speaker-block p{line-height:1.6; font-size:.95rem}
+        .bound .bignum{font-size:1.8rem}
+        .takeaways{margin-top:1rem}
+        .closing .signoff{margin-top:1.1rem}
       }
       @media (prefers-reduced-motion: reduce){
         .progress>i,.poll-opt .bar,.toast{transition:none}
@@ -557,7 +612,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>
                   複製公約文字
                 </button>
-                <button class="copy-btn ghost" id="btnDownloadPact" type="button">
+                <button class="copy-btn line" id="btnDownloadPact" type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
                   下載公約圖片
                 </button>
@@ -643,7 +698,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>
           複製全文
         </button>
-        <span style="margin-left:.6rem"><button class="copy-btn ghost" data-close>關閉</button></span>
+        <span style="margin-left:.6rem"><button class="copy-btn line" data-close>關閉</button></span>
       </div>
     </div>
 
@@ -723,7 +778,28 @@ if (effect==="cinema") incoming = [Object.assign({}, base, sel.in), Object.assig
 return {outgoing:outgoing, incoming:incoming};
 }
 
-function markScroll(slide){
+/* 等比例適配：內容比舞台高／寬時，把整頁等比縮小到完整可見（不裁切、不重疊）；
+   縮放比例過小（小螢幕直式）才保留頁內捲動作為後備。 */
+function fitSlide(slide){
+var wrap = slide.querySelector(".wrap");
+if (!wrap) return;
+slide.classList.remove("has-scroll");
+wrap.style.transform = "";
+slide.style.overflowY = "";
+delete slide.dataset.fitted;
+var cs = window.getComputedStyle(slide);
+var availH = slide.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+var availW = slide.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+var w = wrap.offsetWidth, h = wrap.offsetHeight;
+if (!w || !h || !availH || !availW) return;
+var s = Math.min(1, availH / h, availW / w);
+if (s < 1 && s >= 0.55){
+wrap.style.transformOrigin = "50% 0";
+wrap.style.transform = "scale(" + s + ")";
+slide.style.overflowY = "hidden";
+slide.dataset.fitted = "1";
+return;
+}
 slide.classList.toggle("has-scroll", slide.scrollHeight > slide.clientHeight + 8);
 }
 function refreshChrome(){
@@ -733,7 +809,7 @@ btnPrev.disabled = current===0;
 btnNext.disabled = current===total-1;
 document.getElementById("notesPage").textContent = "第 " + (current+1) + " 頁";
 document.getElementById("notesText").textContent = slides[current].getAttribute("data-note") || "";
-markScroll(slides[current]);
+fitSlide(slides[current]);
 }
 
 function goTo(index, animate){
@@ -753,7 +829,7 @@ refreshChrome();
 return;
 }
 if (animating){
-stage.querySelectorAll(".ghost").forEach(function(g){ g.getAnimations().forEach(function(a){a.cancel();}); g.remove();});
+stage.querySelectorAll(".slide.ghost").forEach(function(g){ g.getAnimations().forEach(function(a){a.cancel();}); g.remove();});
 }
 animating = true;
 var ghost = oldSlide.cloneNode(true);
@@ -930,6 +1006,7 @@ b.querySelector(".bar").style.width = pct + "%";
 b.querySelector(".pct").textContent = sum? pct + "%": "";
 b.classList.toggle("voted", i===myVote);
 });
+fitSlide(slides[current]);
 }
 pollBtns.forEach(function(b, i){
 b.addEventListener("click", function(){
@@ -991,6 +1068,7 @@ linesOf(fields[k]).forEach(function(line){
 var li = document.createElement("li"); li.textContent = line; lists[k].appendChild(li);
 });
 });
+fitSlide(slides[current]);
 }
 [pactClass, fields.ok, fields.ask, fields.no].forEach(function(el){ el.addEventListener("input", renderPact);});
 renderPact();
@@ -1055,7 +1133,12 @@ showToast("公約圖片已下載");
 /* 初始化 */
 slides[0].classList.add("active");
 refreshChrome();
-window.addEventListener("resize", function(){ markScroll(slides[current]);});
+window.addEventListener("resize", function(){ fitSlide(slides[current]);});
+window.addEventListener("load", function(){ fitSlide(slides[current]);});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitSlide(slides[current]);});
+Array.prototype.forEach.call(document.images, function(img){
+if (!img.complete) img.addEventListener("load", function(){ fitSlide(slides[current]);});
+});
 })();
 </script>
 </body>
